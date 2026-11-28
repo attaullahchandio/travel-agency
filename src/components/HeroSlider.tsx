@@ -38,11 +38,11 @@ export default function HeroSlider() {
   const s = slides[i];
 
   return (
-    <section className="relative isolate flex min-h-[720px] items-center overflow-hidden bg-ink pb-40 pt-32 lg:min-h-[100svh]">
+    <section className="relative isolate flex min-h-180 items-center overflow-hidden bg-ink pb-40 pt-32 lg:min-h-svh">
       {slides.map((sl, idx) => (
         <div
           key={sl.image}
-          className={`absolute inset-0 -z-10 transition-opacity duration-[1500ms] ${idx === i ? "opacity-100" : "opacity-0"}`}
+          className={`absolute inset-0 -z-10 transition-opacity duration-1500 ${idx === i ? "opacity-100" : "opacity-0"}`}
           aria-hidden={idx !== i}
         >
           <Image
@@ -55,8 +55,8 @@ export default function HeroSlider() {
           />
         </div>
       ))}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/90 via-ink/55 to-ink/10" />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-48 bg-gradient-to-t from-ink/70 to-transparent" />
+      <div className="absolute inset-0 -z-10 bg-linear-to-r from-ink/90 via-ink/55 to-ink/10" />
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-48 bg-linear-to-t from-ink/70 to-transparent" />
 
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div key={i} className="max-w-3xl text-white">

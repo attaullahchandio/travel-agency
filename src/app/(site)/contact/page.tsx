@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import ContactForm from "@/components/ContactForm";
 import Icon from "@/components/Icon";
 import { PageHeader } from "@/components/ui";
-import { site } from "@/lib/site";
+import { getPackages, getSettings } from "@/lib/queries";
 
 export const metadata: Metadata = {
   title: "Contact Us",
   description: "Get in touch for tour bookings, custom trips and visa help.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const [site, packages] = await Promise.all([getSettings(), getPackages()]);
   const info = [
     { icon: "pin", title: "Visit Us", text: site.address },
     { icon: "phone", title: "Call Us", text: site.phone },
@@ -36,7 +37,7 @@ export default function ContactPage() {
           ))}
         </div>
         <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 sm:p-8 lg:col-span-3">
-          <ContactForm />
+          <ContactForm packageTitles={packages.map((p) => p.title)} />
         </div>
       </section>
 
@@ -44,7 +45,7 @@ export default function ContactPage() {
         <div className="h-80 overflow-hidden rounded-2xl ring-1 ring-slate-100">
           <iframe
             title="Office location"
-            src="https://www.google.com/maps?q=Blue+Area+Islamabad&output=embed"
+            src={`https://www.google.com/maps?q=${encodeURIComponent(site.mapQuery || site.address)}&output=embed`}
             className="h-full w-full border-0"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"

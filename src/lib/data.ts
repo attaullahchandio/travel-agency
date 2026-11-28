@@ -1,6 +1,7 @@
-// Sample content for the client demo. Replace with real data (or an API/CMS) later.
+// Sample content inserted into MongoDB the first time the site runs (see lib/seed.ts).
+// After that, everything is managed from the admin panel. Images are files in /public/images.
 
-export type Destination = {
+export type SeedDestination = {
   slug: string;
   name: string;
   country: string;
@@ -10,7 +11,7 @@ export type Destination = {
   region: "Pakistan" | "Asia" | "Middle East" | "Europe";
 };
 
-export type TourPackage = {
+export type SeedPackage = {
   slug: string;
   title: string;
   location: string;
@@ -30,7 +31,7 @@ export type TourPackage = {
   itinerary: { day: number; title: string; detail: string }[];
 };
 
-export const destinations: Destination[] = [
+export const seedDestinations: SeedDestination[] = [
   { slug: "hunza", name: "Hunza Valley", country: "Pakistan", image: "1506905925346-21bda4d32df4", tours: 8, startingFrom: 45000, region: "Pakistan" },
   { slug: "skardu", name: "Skardu", country: "Pakistan", image: "1501785888041-af3ef285b470", tours: 6, startingFrom: 55000, region: "Pakistan" },
   { slug: "dubai", name: "Dubai", country: "UAE", image: "1512453979798-5ea266f8880c", tours: 10, startingFrom: 185000, region: "Middle East" },
@@ -41,7 +42,7 @@ export const destinations: Destination[] = [
   { slug: "tokyo", name: "Tokyo", country: "Japan", image: "1540959733332-eab4deabeeaf", tours: 3, startingFrom: 520000, region: "Asia" },
 ];
 
-export const packages: TourPackage[] = [
+export const seedPackages: SeedPackage[] = [
   {
     slug: "hunza-naltar-5-days",
     title: "Hunza & Naltar Valley Tour",
@@ -209,7 +210,7 @@ export const services = [
   { icon: "shield", title: "Travel Insurance", text: "Cover for medical emergencies and trip cancellations." },
 ];
 
-export const testimonials = [
+export const seedTestimonials = [
   { name: "Ayesha Khan", city: "Lahore", image: "1494790108377-be9c29b29330", rating: 5, text: "The Hunza trip was well organised. The hotels were clean, the guide knew the area and everything ran on time." },
   { name: "Usman Ali", city: "Karachi", image: "1507003211169-0a1dd7228f2d", rating: 5, text: "They handled our Dubai visa and tickets within a week. The family package was good value for money." },
   { name: "Fatima Malik", city: "Islamabad", image: "1438761681033-6461ffad8d80", rating: 5, text: "Our Umrah went smoothly. The hotel was close to the Haram and the team checked on us every day." },

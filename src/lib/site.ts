@@ -1,5 +1,8 @@
-// Agency details: change these in one place and they update across the whole site.
-export const site = {
+import type { SiteSettings } from "./types";
+
+// Default agency details. They are copied into the database on first run;
+// after that, edit them from Admin → Settings.
+export const defaultSettings: SiteSettings = {
   name: "SkyRoute Travels",
   tagline: "Your journey, our passion",
   description:
@@ -9,12 +12,11 @@ export const site = {
   email: "info@skyroutetravels.com",
   address: "Office 12, Blue Area, Islamabad, Pakistan",
   hours: "Mon - Sat: 9:00 AM - 7:00 PM",
-  social: {
-    facebook: "#",
-    instagram: "#",
-    twitter: "#",
-    youtube: "#",
-  },
+  mapQuery: "Blue Area Islamabad",
+  facebook: "#",
+  instagram: "#",
+  twitter: "#",
+  youtube: "#",
 };
 
 export const navLinks = [
@@ -30,9 +32,25 @@ export function formatPrice(pkr: number) {
   return "PKR " + pkr.toLocaleString("en-PK");
 }
 
-// Photos (from Unsplash) are stored locally in /public/images/<id>.jpg.
-// next/image resizes them per screen size, so `_w` is kept only for readability at call sites.
-export function img(id: string, _w = 1200) {
+/**
+ * Resolves an image reference to a URL. Accepts a full URL or path ("/images/x.jpg",
+ * "/api/media/<id>", "https://...") or a bare Unsplash photo id stored in /public/images.
+ */
+export function img(ref: string, _w = 1200) {
   void _w;
-  return `/images/${id}.jpg`;
+  if (!ref) return "/images/1488646953014-85cb44e25828.jpg";
+  if (ref.startsWith("/") || ref.startsWith("http")) return ref;
+  return `/images/${ref}.jpg`;
+}
+
+export function slugify(s: string) {
+  return s
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export function telHref(phone: string) {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`;
 }

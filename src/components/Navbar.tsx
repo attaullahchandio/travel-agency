@@ -3,26 +3,27 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { navLinks, site } from "@/lib/site";
+import { navLinks, telHref } from "@/lib/site";
+import type { SiteSettings } from "@/lib/types";
 import Icon, { SocialIcon } from "./Icon";
 
-export function Logo({ light = false }: { light?: boolean }) {
+export function Logo({ light = false, name }: { light?: boolean; name: string }) {
   return (
     <span className="flex items-center gap-2.5">
-      <span className="relative grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-accent-400 to-accent-600 text-white shadow-lg shadow-accent-500/30">
+      <span className="relative grid h-10 w-10 place-items-center rounded-xl bg-linear-to-br from-accent-400 to-accent-600 text-white shadow-lg shadow-accent-500/30">
         <Icon name="plane" className="h-5 w-5 -rotate-12" />
       </span>
       <span className="leading-none">
-        <span className={`block font-display text-xl font-semibold ${light ? "text-white" : "text-ink"}`}>{site.name.split(" ")[0]}</span>
+        <span className={`block font-display text-xl font-semibold ${light ? "text-white" : "text-ink"}`}>{name.split(" ")[0]}</span>
         <span className={`block text-[10px] font-semibold uppercase tracking-[0.3em] ${light ? "text-white/70" : "text-slate-400"}`}>
-          {site.name.split(" ").slice(1).join(" ") || "Travels"}
+          {name.split(" ").slice(1).join(" ") || "Travels"}
         </span>
       </span>
     </span>
   );
 }
 
-export default function Navbar() {
+export default function Navbar({ settings: site }: { settings: SiteSettings }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -47,7 +48,7 @@ export default function Navbar() {
       >
         <div className="mx-auto flex h-10 max-w-7xl items-center justify-between px-4 text-xs sm:px-6 lg:px-8">
           <div className="flex items-center gap-6">
-            <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-white">
+            <a href={telHref(site.phone)} className="flex items-center gap-2 hover:text-white">
               <Icon name="phone" className="h-3.5 w-3.5 text-accent-400" /> {site.phone}
             </a>
             <a href={`mailto:${site.email}`} className="flex items-center gap-2 hover:text-white">
@@ -59,7 +60,7 @@ export default function Navbar() {
           </div>
           <div className="flex items-center gap-4 [&_svg]:h-3.5 [&_svg]:w-3.5">
             {(["facebook", "instagram", "twitter", "youtube"] as const).map((s) => (
-              <a key={s} href={site.social[s]} aria-label={s} className="hover:text-accent-400">
+              <a key={s} href={site[s]} aria-label={s} className="hover:text-accent-400">
                 <SocialIcon name={s} />
               </a>
             ))}
@@ -74,7 +75,7 @@ export default function Navbar() {
       >
         <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link href="/" aria-label={`${site.name} home`}>
-            <Logo light={!solid} />
+            <Logo light={!solid} name={site.name} />
           </Link>
 
           <ul className="hidden items-center gap-1 lg:flex">
@@ -100,7 +101,7 @@ export default function Navbar() {
 
           <div className="hidden items-center gap-4 lg:flex">
             <a
-              href={`tel:${site.phone.replace(/\s/g, "")}`}
+              href={telHref(site.phone)}
               className={`flex items-center gap-2.5 text-sm ${solid ? "text-ink" : "text-white"}`}
             >
               <span className={`grid h-10 w-10 place-items-center rounded-full ${solid ? "bg-brand-50 text-brand-700" : "bg-white/15 ring-1 ring-white/30"}`}>
@@ -146,7 +147,7 @@ export default function Navbar() {
             <Link href="/contact" className="mt-4 block rounded-full bg-accent-500 py-3.5 text-center font-semibold text-white">
               Book Now
             </Link>
-            <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="mt-3 block text-center text-sm font-semibold text-brand-700">
+            <a href={telHref(site.phone)} className="mt-3 block text-center text-sm font-semibold text-brand-700">
               Call {site.phone}
             </a>
           </div>

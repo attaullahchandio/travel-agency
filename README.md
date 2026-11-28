@@ -1,51 +1,80 @@
-# SkyRoute Travels: Travel Agency Website (Frontend)
+# SkyRoute Travels: Travel Agency Website + Admin Panel
 
-A demo travel agency website built with **Next.js 15 (App Router)**, **TypeScript** and **Tailwind CSS v4**.
-It is frontend only: forms show a success message and do not send data anywhere yet.
+A full-stack travel agency website built with **Next.js 15 (App Router)**, **TypeScript**, **Tailwind CSS v4**
+and **MongoDB (Mongoose)**.
 
-## Pages
+## Features
 
-| Route | What it shows |
+**Public website**
+- Home, Destinations, Packages (search + category/destination filters), Package details, Services, About, Contact
+- Booking form on each package (saved to the database, with a booking reference and WhatsApp follow-up)
+- Contact form and newsletter signup (saved to the database, with spam protection)
+- All content (packages, destinations, testimonials, agency details) comes from MongoDB
+
+**Admin panel** at `/admin`
+- Secure login (bcrypt-hashed password, signed httpOnly session cookie, protected routes)
+- Dashboard: pending/confirmed bookings, booking value, unread messages, subscribers
+- Bookings: filter by status, confirm / cancel / delete, call/email/WhatsApp the customer
+- Packages: create, edit, delete, publish/hide, feature on the home page, day-by-day itinerary, image upload
+- Destinations and Testimonials: full create/edit/delete
+- Messages: read/unread, reply by email, delete
+- Subscribers: list, remove, download as CSV
+- Settings: agency name, phone, WhatsApp, email, address, map, social links, and change password
+
+## Setup
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Open `.env.local` and replace `<db_password>` in `MONGODB_URI` with your MongoDB Atlas password.
+   (If the password contains special characters like `@ : / ? #`, URL-encode them, e.g. `@` → `%40`.)
+3. In MongoDB Atlas → **Network Access**, allow your IP (for Vercel, allow `0.0.0.0/0`).
+4. Run:
+   ```bash
+   npm run dev      # http://localhost:3000
+   ```
+
+On the first run with an empty database, the app automatically:
+- creates the admin account from `ADMIN_EMAIL` / `ADMIN_PASSWORD`, and
+- inserts the sample destinations, packages and testimonials (from `src/lib/data.ts`).
+
+Then log in at **http://localhost:3000/admin** and change the password from **Settings**.
+
+## Environment variables
+
+| Name | What it is |
 | --- | --- |
-| `/` | Hero with search, stats, destinations, featured packages, why choose us, services, testimonials |
-| `/destinations` | Destinations grouped by region |
-| `/packages` | All packages with category filter and search (`?q=` and `?category=`) |
-| `/packages/[slug]` | Package details: overview, highlights, day-by-day itinerary, included/excluded, booking form |
-| `/services` | Services, 4-step booking process, FAQ |
-| `/about` | Story, values, team |
-| `/contact` | Contact form, contact details, Google Map |
+| `MONGODB_URI` | MongoDB connection string (database name `travel-agency`) |
+| `AUTH_SECRET` | Long random string used to sign admin sessions |
+| `ADMIN_EMAIL` | Email of the first admin (only used when no admin exists yet) |
+| `ADMIN_PASSWORD` | Password of the first admin (only used when no admin exists yet) |
 
-There is also a floating WhatsApp button on every page, a mobile menu and a custom 404 page.
-
-## Where to edit content
-
-- `src/lib/site.ts`: agency name, phone, WhatsApp number, email, address, social links
-- `src/lib/data.ts`: destinations, packages, services, testimonials, FAQs (sample data)
-
-Photos (from Unsplash) are stored in `public/images/<id>.jpg`. To use a new photo, put the file in
-`public/images/` and use its filename (without `.jpg`) as the id in `data.ts`.
-Fonts (Plus Jakarta Sans + Playfair Display) are self-hosted from npm, so the build doesn't need Google Fonts.
-
-Brand colours are defined in `src/app/globals.css` (`--color-brand-*`, `--color-accent-*`).
-
-## Run locally
-
-```bash
-npm install
-npm run dev      # http://localhost:3000
-npm run build    # production build
-```
+`.env.local` is git-ignored. `.env.example` shows the format.
 
 ## Deploy on Vercel
 
-1. Push this folder to a GitHub repository.
-2. On [vercel.com](https://vercel.com), click **Add New → Project** and import the repository.
-3. Vercel detects Next.js from `vercel.json`. Click **Deploy**.
+1. Push the code to GitHub and import the repo on [vercel.com](https://vercel.com).
+2. In **Project → Settings → Environment Variables**, add `MONGODB_URI`, `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
+3. Deploy. Uploaded images are stored in MongoDB, so no extra storage service is needed.
 
-Or use the CLI: `npm i -g vercel`, then run `vercel` (preview) or `vercel --prod`.
+## Project structure
 
-## Next steps (backend)
+```
+src/
+  app/
+    (site)/          public pages (share the navbar/footer layout)
+    admin/           admin panel: login, (panel)/ pages, actions.ts (server actions)
+    api/             bookings, contact, subscribe, media/[id], admin/upload, admin/subscribers
+  components/        website components; components/admin/ for the admin UI
+  lib/               db connection, queries, auth/session, seed, types, helpers
+  models/            Mongoose models
+  middleware.ts      protects /admin and /api/admin
+public/images/       built-in photos (Unsplash)
+```
 
-- Send booking and contact forms to email (Resend / Nodemailer) or a database
-- Admin panel or CMS to manage packages
-- Online payments
+## Notes
+
+- Photos in `public/images/` are from Unsplash. New images can be uploaded from the admin panel.
+- Brand colours are in `src/app/globals.css` (`--color-brand-*`, `--color-accent-*`).
+- Fonts are self-hosted from npm, so builds don't depend on Google Fonts.

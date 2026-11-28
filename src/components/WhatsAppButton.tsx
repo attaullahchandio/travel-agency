@@ -1,10 +1,10 @@
-import { site } from "@/lib/site";
 import { SocialIcon } from "./Icon";
 
-export default function WhatsAppButton() {
+export default function WhatsAppButton({ whatsapp }: { whatsapp: string }) {
+  if (!whatsapp) return null;
   return (
     <a
-      href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent("Hi, I'd like to know more about your tour packages.")}`}
+      href={`https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent("Hi, I'd like to know more about your tour packages.")}`}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Destination, TourPackage } from "@/lib/data";
+import type { Destination, TourPackage } from "@/lib/types";
 import { formatPrice, img } from "@/lib/site";
 import Icon, { Stars } from "./Icon";
 import { Reveal } from "./motion";
@@ -33,9 +33,9 @@ export function SectionHeading({
 
 export function PageHeader({ title, text, image, crumb }: { title: string; text: string; image: string; crumb?: string }) {
   return (
-    <section className="relative isolate flex h-[420px] items-end overflow-hidden bg-ink pb-16 pt-32 sm:h-[460px]">
+    <section className="relative isolate flex h-105 items-end overflow-hidden bg-ink pb-16 pt-32 sm:h-115">
       <Image src={img(image, 1920)} alt="" fill priority className="-z-10 animate-kenburns object-cover" sizes="100vw" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/60 to-ink/30" />
+      <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/60 to-ink/30" />
       <div className="mx-auto w-full max-w-7xl px-4 text-white sm:px-6 lg:px-8">
         <nav className="flex animate-fade-up items-center gap-2 text-sm text-white/70">
           <Link href="/" className="hover:text-white">Home</Link>
@@ -62,7 +62,7 @@ export function PackageCard({ p, delay = 0 }: { p: TourPackage; delay?: number }
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="object-cover transition duration-700 group-hover:scale-110"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t from-ink/50 via-transparent to-transparent" />
           <div className="absolute left-3 top-3 flex gap-2">
             <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-brand-800 backdrop-blur">{p.category}</span>
             {save > 0 && <span className="rounded-full bg-accent-500 px-3 py-1 text-xs font-bold text-white">-{save}%</span>}
@@ -94,7 +94,7 @@ export function PackageCard({ p, delay = 0 }: { p: TourPackage; delay?: number }
               <p className="text-xs text-slate-400">Starting from</p>
               <p className="flex items-baseline gap-2">
                 <span className="text-2xl font-extrabold text-ink">{formatPrice(p.price)}</span>
-                {p.oldPrice && <span className="text-sm text-slate-400 line-through">{p.oldPrice.toLocaleString("en-PK")}</span>}
+                {!!p.oldPrice && <span className="text-sm text-slate-400 line-through">{p.oldPrice.toLocaleString("en-PK")}</span>}
               </p>
             </div>
             <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-950 text-white transition duration-300 group-hover:bg-accent-500 group-hover:-rotate-45">
@@ -111,7 +111,7 @@ export function DestinationCard({ d, className = "h-96", delay = 0 }: { d: Desti
   return (
     <Reveal delay={delay} className="h-full">
       <Link
-        href={`/packages?q=${encodeURIComponent(d.name.split(" ")[0])}`}
+        href={`/packages?destination=${d.slug}`}
         className={`group relative block h-full overflow-hidden rounded-3xl bg-slate-300 ${className}`}
       >
         <Image
@@ -121,9 +121,9 @@ export function DestinationCard({ d, className = "h-96", delay = 0 }: { d: Desti
           sizes="(max-width: 768px) 100vw, 40vw"
           className="object-cover transition duration-700 group-hover:scale-110"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-transparent transition duration-500 group-hover:from-ink" />
+        <div className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/20 to-transparent transition duration-500 group-hover:from-ink" />
         <span className="absolute right-5 top-5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/30 backdrop-blur">
-          {d.tours} Tours
+          {d.tours} {d.tours === 1 ? "Tour" : "Tours"}
         </span>
         <div className="absolute inset-x-0 bottom-0 p-6 text-white">
           <p className="flex items-center gap-1.5 text-sm text-white/80">
@@ -132,7 +132,11 @@ export function DestinationCard({ d, className = "h-96", delay = 0 }: { d: Desti
           <h3 className="mt-1 font-display text-3xl font-semibold">{d.name}</h3>
           <div className="mt-3 flex items-center justify-between">
             <p className="text-sm text-white/80">
-              From <span className="text-lg font-bold text-white">{formatPrice(d.startingFrom)}</span>
+              {d.startingFrom !== null ? (
+                <>From <span className="text-lg font-bold text-white">{formatPrice(d.startingFrom)}</span></>
+              ) : (
+                "Custom tours on request"
+              )}
             </p>
             <span className="grid h-10 w-10 translate-y-2 place-items-center rounded-full bg-accent-500 opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
               <Icon name="arrow" className="h-4 w-4" />
@@ -149,7 +153,7 @@ export function CtaBanner() {
     <section className="px-4 py-24 sm:px-6 lg:px-8">
       <Reveal className="relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] bg-ink">
         <Image src={img("1488646953014-85cb44e25828", 1600)} alt="" fill sizes="100vw" className="object-cover opacity-30" />
-        <div className="absolute inset-0 bg-gradient-to-r from-brand-950 via-brand-950/90 to-brand-900/40" />
+        <div className="absolute inset-0 bg-linear-to-r from-brand-950 via-brand-950/90 to-brand-900/40" />
         <div className="relative grid items-center gap-10 px-6 py-16 sm:px-14 lg:grid-cols-[1.4fr_1fr] lg:py-20">
           <div className="text-white">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent-300">Start planning today</p>

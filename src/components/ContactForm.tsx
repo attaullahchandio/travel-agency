@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { packages } from "@/lib/data";
 import Icon from "./Icon";
+import { postJSON } from "./postJSON";
 
-// Frontend-only for now. Connect to an email service or API route later.
-export default function ContactForm() {
+export default function ContactForm({ packageTitles }: { packageTitles: string[] }) {
   const [sent, setSent] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   if (sent) {
     return (
@@ -23,16 +24,24 @@ export default function ContactForm() {
 
   return (
     <form
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
+        setLoading(true);
+        setError("");
+        const form = e.currentTarget;
+        const res = await postJSON("/api/contact", Object.fromEntries(new FormData(form)));
+        setLoading(false);
+        if (!res.ok) return setError(res.error);
+        form.reset();
         setSent(true);
       }}
       className="grid gap-5 sm:grid-cols-2"
     >
       <h2 className="font-display text-3xl font-semibold text-ink sm:col-span-2">Send us a message</h2>
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       <label className="text-sm font-medium text-slate-700">
         Full name
-        <input required name="name" className={input} placeholder="Your name" />
+        <input required minLength={2} name="name" className={input} placeholder="Your name" />
       </label>
       <label className="text-sm font-medium text-slate-700">
         Email
@@ -46,17 +55,21 @@ export default function ContactForm() {
         Interested in
         <select name="interest" className={input} defaultValue="">
           <option value="">General inquiry</option>
-          {packages.map((p) => <option key={p.slug}>{p.title}</option>)}
+          {packageTitles.map((t) => <option key={t}>{t}</option>)}
           <option>Custom tour</option>
           <option>Visa assistance</option>
         </select>
       </label>
       <label className="text-sm font-medium text-slate-700 sm:col-span-2">
         Message
-        <textarea required name="message" rows={5} className={input} placeholder="Tell us about your travel plans..." />
+        <textarea required minLength={5} name="message" rows={5} className={input} placeholder="Tell us about your travel plans..." />
       </label>
-      <button className="rounded-full bg-accent-500 py-3.5 font-semibold text-white transition hover:bg-accent-600 sm:col-span-2">
-        Send Message
+      {error && <p className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-600 sm:col-span-2">{error}</p>}
+      <button
+        disabled={loading}
+        className="rounded-full bg-accent-500 py-3.5 font-semibold text-white transition hover:bg-accent-600 disabled:opacity-60 sm:col-span-2"
+      >
+        {loading ? "Sending..." : "Send Message"}
       </button>
     </form>
   );

@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { navLinks, site } from "@/lib/site";
-import { destinations } from "@/lib/data";
+import { navLinks } from "@/lib/site";
+import type { Destination, SiteSettings } from "@/lib/types";
 import Icon, { SocialIcon } from "./Icon";
 import { Logo } from "./Navbar";
 import NewsletterForm from "./NewsletterForm";
 
-export default function Footer() {
+export default function Footer({ settings: site, destinations }: { settings: SiteSettings; destinations: Destination[] }) {
   return (
     <footer className="relative overflow-hidden bg-ink text-white/65">
       <div className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-brand-600/20 blur-3xl" />
@@ -26,13 +26,13 @@ export default function Footer() {
 
       <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:px-8">
         <div>
-          <Link href="/"><Logo light /></Link>
+          <Link href="/"><Logo light name={site.name} /></Link>
           <p className="mt-6 text-sm leading-relaxed">{site.description}</p>
           <div className="mt-6 flex gap-3">
             {(["facebook", "instagram", "twitter", "youtube"] as const).map((s) => (
               <a
                 key={s}
-                href={site.social[s]}
+                href={site[s]}
                 aria-label={s}
                 className="grid h-10 w-10 place-items-center rounded-full ring-1 ring-white/15 transition hover:bg-accent-500 hover:text-white hover:ring-accent-500"
               >
@@ -59,9 +59,9 @@ export default function Footer() {
         <div>
           <h3 className="font-semibold text-white">Top Destinations</h3>
           <ul className="mt-5 space-y-3 text-sm">
-            {destinations.slice(0, 6).map((d) => (
+            {destinations.map((d) => (
               <li key={d.slug}>
-                <Link href={`/packages?q=${encodeURIComponent(d.name.split(" ")[0])}`} className="group inline-flex items-center transition hover:text-accent-400">
+                <Link href={`/packages?destination=${d.slug}`} className="group inline-flex items-center transition hover:text-accent-400">
                   <span className="h-px w-0 bg-accent-400 transition-all group-hover:mr-2 group-hover:w-3" />
                   {d.name}, {d.country}
                 </Link>

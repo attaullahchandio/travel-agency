@@ -2,31 +2,30 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import { CtaBanner, PackageCard, PageHeader } from "@/components/ui";
-import { packages } from "@/lib/data";
+import { getDestinations, getPackages } from "@/lib/queries";
+import { CATEGORIES } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Tour Packages",
   description: "Browse domestic, international, Umrah and honeymoon tour packages.",
 };
 
-const categories = ["All", "Domestic", "International", "Umrah", "Honeymoon"];
+const categories = ["All", ...CATEGORIES];
 
-type Props = { searchParams: Promise<{ q?: string; category?: string }> };
+type Props = { searchParams: Promise<{ q?: string; category?: string; destination?: string }> };
 
 export default async function PackagesPage({ searchParams }: Props) {
-  const { q = "", category = "All" } = await searchParams;
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-
-  const results = packages.filter((p) => {
-    const haystack = `${p.title} ${p.location} ${p.category}`.toLowerCase();
-    const matchesQuery = words.every((w) => haystack.includes(w));
-    const matchesCategory = category === "All" || p.category === category;
-    return matchesQuery && matchesCategory;
-  });
+  const { q = "", category = "All", destination = "" } = await searchParams;
+  const [results, destinations] = await Promise.all([
+    getPackages({ q, category: category === "All" ? undefined : category, destination: destination || undefined }),
+    getDestinations(),
+  ]);
+  const dest = destinations.find((d) => d.slug === destination);
 
   const linkFor = (c: string) => {
     const params = new URLSearchParams();
     if (q) params.set("q", q);
+    if (destination) params.set("destination", destination);
     if (c !== "All") params.set("category", c);
     return `/packages${params.size ? `?${params}` : ""}`;
   };
@@ -66,6 +65,14 @@ export default async function PackagesPage({ searchParams }: Props) {
         <p className="mt-6 text-sm text-slate-500">
           Showing {results.length} package{results.length === 1 ? "" : "s"}
           {q && <> for &ldquo;<span className="font-semibold text-slate-700">{q}</span>&rdquo;</>}
+          {dest && (
+            <>
+              {" "}in <span className="font-semibold text-slate-700">{dest.name}</span>{" "}
+              <Link href={linkFor(category).replace(/destination=[^&]*&?/, "").replace(/\?$/, "")} className="ml-1 text-brand-600 hover:underline">
+                (clear)
+              </Link>
+            </>
+          )}
         </p>
 
         {results.length > 0 ? (

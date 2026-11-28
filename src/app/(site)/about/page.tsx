@@ -3,11 +3,12 @@ import Image from "next/image";
 import Icon from "@/components/Icon";
 import { CtaBanner, PageHeader, SectionHeading } from "@/components/ui";
 import { stats } from "@/lib/data";
-import { img, site } from "@/lib/site";
+import { img } from "@/lib/site";
+import { getSettings } from "@/lib/queries";
 
 export const metadata: Metadata = {
   title: "About Us",
-  description: `Learn about ${site.name}, our team and our mission.`,
+  description: "Learn about our travel agency, our team and our mission.",
 };
 
 const team = [
@@ -22,7 +23,8 @@ const values = [
   { icon: "award", title: "Quality", text: "We work only with vetted hotels, guides and transport." },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const site = await getSettings();
   return (
     <>
       <PageHeader title="About Us" text="A travel agency that has been planning trips for over 10 years." image="1570077188670-e3a8d69ac5ff" />
